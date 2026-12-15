@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: oerps-csl470
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python scripts/init_db.py --if-empty && gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 run:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ENABLE_DB_ROLE_SWITCH
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: oerps-db
+          property: connectionString
+
+databases:
+  - name: oerps-db
+    plan: free
+    databaseName: oerps_db
+    user: oerps_user

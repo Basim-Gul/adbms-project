@@ -1,0 +1,39 @@
+version: "3.9"
+
+# Optional Docker Compose setup for local PostgreSQL Primary + Read Replica
+# Demonstrates Distributed Database Concepts (Primary Write + Replica Read)
+services:
+  pg_primary:
+    image: postgres:16-alpine
+    container_name: oerps_pg_primary
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: oerps_db
+    command: >
+      postgres
+      -c wal_level=logical
+      -c max_wal_senders=10
+      -c max_replication_slots=10
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_primary_data:/var/lib/postgresql/data
+
+  pg_replica:
+    image: postgres:16-alpine
+    container_name: oerps_pg_replica
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: oerps_db
+    ports:
+      - "5433:5432"
+    depends_on:
+      - pg_primary
+    volumes:
+      - pg_replica_data:/var/lib/postgresql/data
+
+volumes:
+  pg_primary_data:
+  pg_replica_data:
